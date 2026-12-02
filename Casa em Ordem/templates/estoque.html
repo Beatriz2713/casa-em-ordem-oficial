@@ -1,0 +1,291 @@
+
+{% extends "base.html" %}
+
+{% block title %}Estoque | Casa em Ordem{% endblock %}
+
+{% block content %}
+
+<div class="container pagina-estoque">
+
+    <div class="estoque-cabecalho">
+        <div>
+            <span class="estoque-etiqueta">ORGANIZAÇÃO DA CASA</span>
+            <h1>Estoque da família</h1>
+            <p>Acompanhe os produtos e suas quantidades disponíveis.</p>
+        </div>
+
+        <a href="{{ url_for('historico_estoque') }}" class="estoque-link-historico">
+            Consultar histórico
+        </a>
+    </div>
+
+
+    <!-- RESUMO DO ESTOQUE -->
+
+    <div class="estoque-resumo">
+
+        <div class="estoque-resumo-card">
+            <span class="estoque-resumo-icone">▤</span>
+            <div>
+                <strong>{{ total_produtos }}</strong>
+                <span>Produtos cadastrados</span>
+            </div>
+        </div>
+
+        <div class="estoque-resumo-card">
+            <span class="estoque-resumo-icone">!</span>
+            <div>
+                <strong>{{ total_baixos }}</strong>
+                <span>Estoque baixo</span>
+            </div>
+        </div>
+
+        <div class="estoque-resumo-card">
+            <span class="estoque-resumo-icone">✓</span>
+            <div>
+                <strong>{{ total_normais }}</strong>
+                <span>Estoque normal</span>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- LISTA DE PRODUTOS -->
+
+    <div class="estoque-lista-cabecalho">
+        <h2>Produtos cadastrados</h2>
+        <p>Gerencie as quantidades de cada produto.</p>
+    </div>
+
+
+    {% if produtos %}
+
+        <div class="estoque-produtos">
+
+            {% for produto in produtos %}
+
+                <div class="estoque-produto-card">
+
+                    <!-- INFORMAÇÕES DO PRODUTO -->
+
+                    <div class="estoque-produto-topo">
+
+                        <div>
+                            <h3>{{ produto.nome }}</h3>
+
+                            <span class="estoque-produto-unidade">
+                                {{ produto.unidade_medida }}
+                            </span>
+                        </div>
+
+                        {% if produto.quantidade_minima is not none
+                              and produto.quantidade_atual <= produto.quantidade_minima %}
+
+                            <span class="estoque-status estoque-status-baixo">
+                                Estoque baixo
+                            </span>
+
+                        {% else %}
+
+                            <span class="estoque-status estoque-status-normal">
+                                Estoque normal
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- QUANTIDADE DISPONÍVEL -->
+
+                    <div class="estoque-quantidade">
+
+                        <span>Quantidade disponível</span>
+
+                        <strong>
+                            {{ produto.quantidade_atual }}
+                            <small>{{ produto.unidade_medida }}</small>
+                        </strong>
+
+                        {% if produto.quantidade_minima is not none %}
+
+                            <span class="estoque-minimo">
+                                Mínimo: {{ produto.quantidade_minima }}
+                                {{ produto.unidade_medida }}
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- OPERAÇÕES DO ESTOQUE -->
+
+                    <div class="estoque-acoes-grid">
+
+
+                        <!-- ENTRADA -->
+
+                        <div class="estoque-acao">
+
+                            <div class="estoque-acao-titulo">
+                                <span>＋</span>
+                                <h4>Registrar entrada</h4>
+                            </div>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'movimentar_estoque',
+                                    id_produto=produto.id_produto
+                                ) }}"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="tipo"
+                                    value="ENTRADA"
+                                >
+
+                                <label>Quantidade recebida</label>
+
+                                <input
+                                    type="number"
+                                    name="quantidade"
+                                    min="0.01"
+                                    step="0.01"
+                                    required
+                                >
+
+                                <label>Observação (opcional)</label>
+
+                                <input
+                                    type="text"
+                                    name="observacao"
+                                    placeholder="Ex.: Compra no mercado"
+                                >
+
+                                <button type="submit">
+                                    Registrar entrada
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                        <!-- SAÍDA -->
+
+                        <div class="estoque-acao">
+
+                            <div class="estoque-acao-titulo">
+                                <span>−</span>
+                                <h4>Registrar saída</h4>
+                            </div>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'movimentar_estoque',
+                                    id_produto=produto.id_produto
+                                ) }}"
+                            >
+
+                                <input
+                                    type="hidden"
+                                    name="tipo"
+                                    value="SAIDA"
+                                >
+
+                                <label>Quantidade retirada</label>
+
+                                <input
+                                    type="number"
+                                    name="quantidade"
+                                    min="0.01"
+                                    step="0.01"
+                                    required
+                                >
+
+                                <label>Observação (opcional)</label>
+
+                                <input
+                                    type="text"
+                                    name="observacao"
+                                    placeholder="Ex.: Produto utilizado"
+                                >
+
+                                <button type="submit">
+                                    Registrar saída
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                        <!-- AJUSTE MANUAL -->
+
+                        <div class="estoque-acao">
+
+                            <div class="estoque-acao-titulo">
+                                <span>↻</span>
+                                <h4>Ajustar quantidade</h4>
+                            </div>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for(
+                                    'ajustar_estoque',
+                                    id_produto=produto.id_produto
+                                ) }}"
+                            >
+
+                                <label>Quantidade real disponível</label>
+
+                                <input
+                                    type="number"
+                                    name="quantidade"
+                                    min="0"
+                                    step="0.01"
+                                    value="{{ produto.quantidade_atual }}"
+                                    required
+                                >
+
+                                <label>Motivo do ajuste (opcional)</label>
+
+                                <input
+                                    type="text"
+                                    name="observacao"
+                                    placeholder="Ex.: Conferência do estoque"
+                                >
+
+                                <button type="submit">
+                                    Atualizar estoque
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="estoque-vazio">
+            <h3>Nenhum produto no estoque</h3>
+            <p>Nenhum produto com controle de estoque ativado.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

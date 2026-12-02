@@ -1,0 +1,174 @@
+
+{% extends "base.html" %}
+
+{% block title %}Calendário{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Calendário da família</h1>
+    <p>Consulte as tarefas e os eventos da família.</p>
+
+    <div class="calendario-topo">
+
+        <a href="{{ url_for('calendario', mes=mes_anterior, ano=ano_anterior) }}"
+           class="btn-secundario">
+            ← Mês anterior
+        </a>
+
+        <h2>{{ nome_mes }} de {{ ano }}</h2>
+
+        <a href="{{ url_for('calendario', mes=mes_proximo, ano=ano_proximo) }}"
+           class="btn-secundario">
+            Próximo mês →
+        </a>
+
+    </div>
+
+    <p>
+        <a href="{{ url_for('novo_evento') }}" class="btn-salvar">
+            + Novo evento
+        </a>
+    </p>
+
+    <div class="calendario-grade">
+
+        {% for dia_semana in ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'] %}
+
+            <div class="calendario-cabecalho">
+                {{ dia_semana }}
+            </div>
+
+        {% endfor %}
+
+        {% for semana in semanas %}
+
+            {% for dia in semana %}
+
+                {% if dia == 0 %}
+
+                    <div class="calendario-dia vazio"></div>
+
+                {% else %}
+
+                    {% set data_atual = '%04d-%02d-%02d'|format(ano, mes, dia) %}
+                    {% set eventos_dia = eventos_por_data.get(data_atual, []) %}
+                    {% set tarefas_dia = tarefas_por_data.get(data_atual, []) %}
+
+                    <a href="{{ url_for('calendario', mes=mes, ano=ano, data=data_atual) }}"
+                       class="calendario-dia
+                       {% if data_atual == hoje %}dia-hoje{% endif %}
+                       {% if data_atual == data_selecionada %}dia-selecionado{% endif %}">
+
+                        <strong>{{ dia }}</strong>
+
+                        {% if eventos_dia %}
+                            <span class="indicador-evento">
+                                {{ eventos_dia|length }} evento(s)
+                            </span>
+                        {% endif %}
+
+                        {% if tarefas_dia %}
+                            <span class="indicador-tarefa">
+                                {{ tarefas_dia|length }} tarefa(s)
+                            </span>
+                        {% endif %}
+
+                    </a>
+
+                {% endif %}
+
+            {% endfor %}
+
+        {% endfor %}
+
+    </div>
+
+    {% if data_selecionada %}
+
+        <section class="detalhes-calendario">
+
+            <h2>
+                Compromissos de
+                {{ data_selecionada[8:10] }}/{{ data_selecionada[5:7] }}/{{ data_selecionada[:4] }}
+            </h2>
+
+            {% set eventos_dia = eventos_por_data.get(data_selecionada, []) %}
+            {% set tarefas_dia = tarefas_por_data.get(data_selecionada, []) %}
+
+            <h3>Eventos</h3>
+
+            {% if eventos_dia %}
+
+                {% for evento in eventos_dia %}
+
+                    <div class="item-calendario">
+
+                        <h4>{{ evento.titulo }}</h4>
+
+                        {% if evento.hora_evento %}
+                            <p><strong>Horário:</strong> {{ evento.hora_evento }}</p>
+                        {% endif %}
+
+                        {% if evento.local %}
+                            <p><strong>Local:</strong> {{ evento.local }}</p>
+                        {% endif %}
+
+                        {% if evento.observacao %}
+                            <p><strong>Observações:</strong> {{ evento.observacao }}</p>
+                        {% endif %}
+
+                        {% if evento.nome_criador %}
+                            <p><small>Cadastrado por {{ evento.nome_criador }}</small></p>
+                        {% endif %}
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>Nenhum evento cadastrado para esta data.</p>
+
+            {% endif %}
+
+            <h3>Tarefas</h3>
+
+            {% if tarefas_dia %}
+
+                {% for tarefa in tarefas_dia %}
+
+                    <div class="item-calendario">
+
+                        <h4>{{ tarefa.nome_tarefa }}</h4>
+
+                        {% if tarefa.nome_responsavel %}
+                            <p>
+                                <strong>Responsável:</strong>
+                                {{ tarefa.nome_responsavel }}
+                            </p>
+                        {% endif %}
+
+                        <p>
+                            <strong>Status:</strong>
+                            {{ tarefa.status.replace('_', ' ') }}
+                        </p>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>Nenhuma tarefa prevista para esta data.</p>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

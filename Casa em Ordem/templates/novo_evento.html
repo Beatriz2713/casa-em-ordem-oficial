@@ -1,0 +1,97 @@
+
+{% extends "base.html" %}
+
+{% block title %}Novo evento{% endblock %}
+
+{% block content %}
+
+<div class="container">
+
+    <h1>Novo evento</h1>
+
+    <p>Cadastre um compromisso para toda a família consultar.</p>
+
+    <form method="POST" class="formulario">
+
+        <div class="campo">
+
+            <label for="titulo">Título do evento *</label>
+
+            <input
+                type="text"
+                id="titulo"
+                name="titulo"
+                required
+                maxlength="150"
+                placeholder="Ex.: Reunião de família"
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="data_evento">Data *</label>
+
+            <input
+                type="date"
+                id="data_evento"
+                name="data_evento"
+                required
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="hora_evento">Horário</label>
+
+            <input
+                type="time"
+                id="hora_evento"
+                name="hora_evento"
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="local">Local</label>
+
+            <input
+                type="text"
+                id="local"
+                name="local"
+                maxlength="200"
+                placeholder="Onde acontecerá?"
+            >
+
+        </div>
+
+        <div class="campo">
+
+            <label for="observacao">
+                Participantes e observações
+            </label>
+
+            <textarea
+                id="observacao"
+                name="observacao"
+                rows="5"
+                placeholder="Informe os participantes e outras informações..."
+            ></textarea>
+
+        </div>
+
+        <button type="submit" class="btn-salvar">
+            Salvar evento
+        </button>
+
+        <a href="{{ url_for('calendario') }}" class="btn-secundario">
+            Cancelar
+        </a>
+
+    </form>
+
+</div>
+
+{% endblock %}
